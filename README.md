@@ -14,7 +14,7 @@ This project showcases a conceptual architecture and a set of microservices desi
 ## Architectural Documentation (arc42)
 
 For a detailed deep-dive into the architecture, including context, solution strategy, building blocks, runtime views, and cross-cutting concerns, please refer to the comprehensive arc42 documentation:
-[arc42 - Merchant Payment Platform](docs/architecture/arc42_merchant-payment-platform)
+[arc42 - Merchant Payment Platform](docs/architecture/arc42_merchant-payment-platform.md)
 
 ## The Problem: Uncontrolled Cloud Costs
 

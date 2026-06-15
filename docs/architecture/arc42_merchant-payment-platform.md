@@ -1,5 +1,12 @@
 # arc42 – Merchant Payment Platform
 
+[![Java 21](https://img.shields.io/badge/Java-21-orange.svg)](https://www.oracle.com/java/technologies/javase/21-ea-downloads.html)
+[![Spring Boot 3.2.x](https://img.shields.io/badge/Spring_Boot-3.2.x-6DB33F.svg)](https://spring.io/projects/spring-boot)
+[![Spring Cloud Gateway](https://img.shields.io/badge/Spring_Cloud_Gateway-2023.0.1-6DB33F.svg)](https://spring.io/projects/spring-cloud-gateway)
+[![Apache Kafka](https://img.shields.io/badge/Apache_Kafka-2.x-231F20.svg)](https://kafka.apache.org/)
+[![Kubernetes](https://img.shields.io/badge/Deployment-Kubernetes-326CE5.svg)](https://kubernetes.io/)
+[![AWS](https://img.shields.io/badge/Cloud-AWS-FF9900.svg)](https://aws.amazon.com/)
+
 ## High-Volume & Cost-Aware Merchant Payment Platform
 
 ---
