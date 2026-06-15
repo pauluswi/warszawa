@@ -66,7 +66,118 @@ This project will implement the following microservices to demonstrate the archi
 
 ## How to Run
 
-*(Instructions for setting up and running the services locally using Docker Compose will be provided here once the services are implemented.)*
+To run this showcase project locally, follow these steps:
+
+### 1. Start Infrastructure Services with Docker Compose
+
+Navigate to the root directory of the project (`warszawa/`) and start Kafka, Zookeeper, and Eureka Server using Docker Compose:
+
+```bash
+docker-compose up -d
+```
+Verify that all containers are running:
+```bash
+docker-compose ps
+```
+You should see `zookeeper`, `kafka`, and `eureka-server` in a healthy state.
+
+### 2. Build All Microservices
+
+From the root directory (`warszawa/`), build all Spring Boot microservices using Maven:
+
+```bash
+./mvnw clean install
+```
+
+### 3. Run Each Microservice
+
+Open separate terminal windows for each microservice. Navigate to their respective directories and run them as Spring Boot applications. Ensure they are started in the following order to allow for proper service registration and topic creation:
+
+#### a. Run `payment-orchestrator-service`
+```bash
+cd payment-orchestrator-service
+./mvnw spring-boot:run
+```
+
+#### b. Run `payment-processor-service`
+```bash
+cd payment-processor-service
+./mvnw spring-boot:run
+```
+
+#### c. Run `dlq-listener-service`
+```bash
+cd dlq-listener-service
+./mvnw spring-boot:run
+```
+
+#### d. Run `cost-aware-api-gateway`
+```bash
+cd cost-aware-api-gateway
+./mvnw spring-boot:run
+```
+Wait for all services to start up and register with the Eureka server (you can check Eureka dashboard at `http://localhost:8761`).
+
+### 4. Test the Showcase
+
+Once all services are running, you can send payment requests to the `cost-aware-api-gateway`.
+
+#### Example cURL Commands:
+
+**a. Successful Payment (Premium Tier, Low Cost):**
+```bash
+curl -X POST http://localhost:8080/payments \
+-H "Content-Type: application/json" \
+-H "X-Customer-Tier: PREMIUM" \
+-d '{
+  "amount": 50.00,
+  "currency": "USD",
+  "merchantId": "MERCHANT_001"
+}'
+```
+Expected: HTTP 202 Accepted. You should see logs in orchestrator and processor services indicating processing.
+
+**b. Rejected Payment (Free Tier, High Cost - by Gateway):**
+```bash
+curl -X POST http://localhost:8080/payments \
+-H "Content-Type: application/json" \
+-H "X-Customer-Tier: FREE" \
+-d '{
+  "amount": 100.00,
+  "currency": "USD",
+  "merchantId": "MERCHANT_002"
+}'
+```
+Expected: HTTP 429 Too Many Requests (or similar, depending on mock cost calculation). The gateway should log a rejection.
+
+**c. Degraded Payment (Premium Tier, High Cost - by Gateway, still allowed):**
+```bash
+curl -X POST http://localhost:8080/payments \
+-H "Content-Type: application/json" \
+-H "X-Customer-Tier: PREMIUM" \
+-d '{
+  "amount": 1000.00,
+  "currency": "USD",
+  "merchantId": "MERCHANT_003"
+}'
+```
+Expected: HTTP 202 Accepted. The gateway and orchestrator logs should show a "DEGRADED" decision. The processor might simulate longer processing.
+
+**d. Rejected Payment (Free Tier, Very High Amount - by Orchestrator):**
+```bash
+curl -X POST http://localhost:8080/payments \
+-H "Content-Type: application/json" \
+-H "X-Customer-Tier: FREE" \
+-d '{
+  "amount": 1500.00,
+  "currency": "USD",
+  "merchantId": "MERCHANT_004"
+}'
+```
+Expected: HTTP 403 Forbidden. The orchestrator should log a rejection.
+
+**e. Payment with simulated processing failure (will retry and potentially go to DLQ):**
+Send any valid payment request. Due to the 40% random failure rate in the `payment-processor-service`, some payments will fail, trigger retries, and eventually land in the `dlq-listener-service`'s logs if retries are exhausted.
 
 ## Demonstrated Value
 

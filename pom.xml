@@ -24,6 +24,7 @@
         <module>cost-aware-api-gateway</module>
         <module>payment-orchestrator-service</module>
         <module>payment-processor-service</module>
+        <module>dlq-listener-service</module>
     </modules>
 
     <dependencyManagement>

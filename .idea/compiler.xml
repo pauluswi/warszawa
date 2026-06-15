@@ -6,8 +6,9 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
-        <module name="payment-orchestrator-service" />
         <module name="payment-processor-service" />
+        <module name="dlq-listener-service" />
+        <module name="payment-orchestrator-service" />
         <module name="cost-aware-api-gateway" />
       </profile>
     </annotationProcessing>

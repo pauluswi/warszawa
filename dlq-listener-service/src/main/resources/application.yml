@@ -1,0 +1,29 @@
+server:
+  port: 8083 # Unique port for this service
+
+spring:
+  application:
+    name: dlq-listener-service
+  kafka:
+    consumer:
+      bootstrap-servers: localhost:9092 # Kafka broker address
+      group-id: dlq-listener-group # Consumer group ID for the DLT
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.warszawa.orchestrator.event" # Trust the event package
+        spring.json.value.default.type: com.warszawa.orchestrator.event.PaymentInitiatedEvent # Default type for deserialization
+
+# Eureka client configuration (for service discovery)
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    hostname: localhost
+    instance-id: ${spring.application.name}:${instanceId:${random.value}}
+
+logging:
+  level:
+    com.warszawa.dlq: DEBUG
+    org.springframework.kafka: INFO
