@@ -22,7 +22,8 @@
 
     <modules>
         <module>cost-aware-api-gateway</module>
-        <!-- Other modules will be added here later -->
+        <module>payment-orchestrator-service</module>
+        <module>payment-processor-service</module>
     </modules>
 
     <dependencyManagement>

@@ -1,0 +1,27 @@
+server:
+  port: 8081 # Unique port for this service
+
+spring:
+  application:
+    name: payment-orchestrator-service
+  kafka:
+    producer:
+      bootstrap-servers: localhost:9092 # Kafka broker address
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    properties:
+      spring.json.add.type.headers: false # Do not add type headers for simplicity in this showcase
+
+# Eureka client configuration (for service discovery)
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    hostname: localhost
+    instance-id: ${spring.application.name}:${instanceId:${random.value}}
+
+logging:
+  level:
+    com.warszawa.orchestrator: DEBUG
+    org.springframework.kafka: INFO

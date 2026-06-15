@@ -1,0 +1,35 @@
+server:
+  port: 8082 # Unique port for this service
+
+spring:
+  application:
+    name: payment-processor-service
+  kafka:
+    consumer:
+      bootstrap-servers: localhost:9092 # Kafka broker address
+      group-id: payment-processor-group # Consumer group ID
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.warszawa.orchestrator.event" # Trust the event package
+        spring.json.value.default.type: com.warszawa.orchestrator.event.PaymentInitiatedEvent # Default type for deserialization
+    listener:
+      # Configure the DefaultErrorHandler for retries and DLQ
+      ack-mode: RECORD # Acknowledge each record individually
+      # Max attempts for retries before sending to DLQ
+      # For demonstration, we'll set a low number. In production, this might be higher.
+      max-attempts: 3 # Initial attempt + 2 retries
+
+# Eureka client configuration (for service discovery)
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    hostname: localhost
+    instance-id: ${spring.application.name}:${instanceId:${random.value}}
+
+logging:
+  level:
+    com.warszawa.processor: DEBUG
+    org.springframework.kafka: INFO

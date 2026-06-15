@@ -1,0 +1,29 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: cost-aware-api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: payment-route
+          uri: lb://payment-orchestrator-service # This will use a load balancer to find the orchestrator service
+          predicates:
+            - Path=/payments/**
+          filters:
+            - StripPrefix=1 # Removes /payments from the path before forwarding
+            # We will add our custom CostAwareFilter here later
+
+# Placeholder for future service discovery (e.g., Eureka)
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    hostname: localhost
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    com.warszawa.gateway: DEBUG
