@@ -1,19 +1,18 @@
 package com.warszawa.gateway.filter;
 
+import com.warszawa.gateway.service.CostEstimator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.core.Ordered;
 import org.springframework.http.HttpStatus;
-// import org.springframework.stereotype.Component; // Removed @Component
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
 import java.util.Optional;
 
-// Removed @Component
 public class CostAwareFilter implements GatewayFilter, Ordered {
 
     private static final Logger log = LoggerFactory.getLogger(CostAwareFilter.class);
@@ -24,6 +23,12 @@ public class CostAwareFilter implements GatewayFilter, Ordered {
     private static final BigDecimal PREMIUM_TIER_MAX_COST = new BigDecimal("0.05"); // Max cost for a premium tier transaction
     private static final BigDecimal MOCK_DAILY_BUDGET = new BigDecimal("100.00"); // Mock daily budget for the gateway
 
+    private final CostEstimator costEstimator; // Inject the CostEstimator
+
+    public CostAwareFilter(CostEstimator costEstimator) {
+        this.costEstimator = costEstimator;
+    }
+
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         // 1. Extract relevant request attributes (e.g., customer tier, amount)
@@ -32,10 +37,8 @@ public class CostAwareFilter implements GatewayFilter, Ordered {
         String customerTier = Optional.ofNullable(exchange.getRequest().getHeaders().getFirst("X-Customer-Tier"))
                                .orElse("FREE"); // Default to FREE tier
 
-        // For demonstration, let's mock an estimated cost based on some logic
-        // In a real system, this would be calculated by a Cost Estimation Service
-        // based on the request's complexity, data volume, downstream calls, etc.
-        BigDecimal estimatedCost = calculateMockEstimatedCost(exchange, customerTier);
+        // Use the injected CostEstimator
+        BigDecimal estimatedCost = costEstimator.estimateCost(exchange, customerTier);
 
         // 2. Apply Cost-Aware Policy
         boolean allowed = true;
@@ -70,26 +73,6 @@ public class CostAwareFilter implements GatewayFilter, Ordered {
         log.debug("Request for tier {} with estimated cost {}. Decision: {}", customerTier, estimatedCost, decisionReason);
 
         return chain.filter(exchange);
-    }
-
-    private BigDecimal calculateMockEstimatedCost(ServerWebExchange exchange, String customerTier) {
-        // This is a highly simplified mock.
-        // In a real system, this would involve complex logic, potentially calling a dedicated service.
-        String path = exchange.getRequest().getPath().value();
-        BigDecimal baseCost = new BigDecimal("0.001"); // Base cost per request
-
-        if (path.contains("/payments")) {
-            baseCost = baseCost.add(new BigDecimal("0.002")); // Payments are more expensive
-        }
-
-        if ("PREMIUM".equalsIgnoreCase(customerTier)) {
-            baseCost = baseCost.add(new BigDecimal("0.001")); // Premium might have slightly higher base cost for better service
-        } else {
-            baseCost = baseCost.add(new BigDecimal("0.005")); // Free tier might be routed to more expensive paths if not managed
-        }
-
-        // Simulate some variability
-        return baseCost.multiply(new BigDecimal(Math.random() * 2 + 0.5)); // Random factor between 0.5 and 2.5
     }
 
     @Override

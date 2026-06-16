@@ -7,7 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.core.KafkaOperations;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -25,10 +25,10 @@ public class PaymentController {
     private static final Logger log = LoggerFactory.getLogger(PaymentController.class);
     private static final String PAYMENT_INITIATED_TOPIC = "payment-initiated-events";
 
-    private final KafkaTemplate<String, PaymentInitiatedEvent> kafkaTemplate;
+    private final KafkaOperations<String, PaymentInitiatedEvent> kafkaOperations;
 
-    public PaymentController(KafkaTemplate<String, PaymentInitiatedEvent> kafkaTemplate) {
-        this.kafkaTemplate = kafkaTemplate;
+    public PaymentController(KafkaOperations<String, PaymentInitiatedEvent> kafkaOperations) {
+        this.kafkaOperations = kafkaOperations;
     }
 
     @PostMapping
@@ -75,7 +75,7 @@ public class PaymentController {
                 estimatedCostHeader
         );
 
-        return Mono.fromRunnable(() -> kafkaTemplate.send(PAYMENT_INITIATED_TOPIC, event.getPaymentId(), event))
+        return Mono.fromRunnable(() -> kafkaOperations.send(PAYMENT_INITIATED_TOPIC, event.getPaymentId(), event))
                 .thenReturn(ResponseEntity.status(HttpStatus.ACCEPTED).body("Payment initiation request accepted. Payment ID: " + paymentRequest.getPaymentId()));
     }
 }

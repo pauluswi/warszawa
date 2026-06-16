@@ -1,6 +1,8 @@
 package com.warszawa.gateway.config;
 
 import com.warszawa.gateway.filter.CostAwareFilter;
+import com.warszawa.gateway.service.CostEstimator;
+import com.warszawa.gateway.service.DefaultCostEstimator;
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
@@ -9,16 +11,14 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class GatewayConfig {
 
-    // No longer autowiring, as CostAwareFilter is not a @Component
-    // private final CostAwareFilter costAwareFilter;
-
-    // public GatewayConfig(CostAwareFilter costAwareFilter) {
-    //     this.costAwareFilter = costAwareFilter;
-    // }
+    @Bean
+    public CostEstimator costEstimator() {
+        return new DefaultCostEstimator();
+    }
 
     @Bean
-    public CostAwareFilter costAwareFilter() {
-        return new CostAwareFilter();
+    public CostAwareFilter costAwareFilter(CostEstimator costEstimator) {
+        return new CostAwareFilter(costEstimator);
     }
 
     @Bean
